@@ -1,0 +1,15 @@
+{
+  "name": "ethans-tweaks",
+  "version": "0.1.0",
+  "title": "Ethan's Tweaks",
+  "author": "Ethan Reesor <ethan.reesor@gmail.com>",
+  "factorio_version": "2.1",
+  "dependencies": [
+    "? space-age",
+    "? Moshine",
+    "? minimalist-rails",
+    "? se-space-trains",
+    "? Cerys-Moon-of-Fulgora",
+    "? Krastorio2"
+  ]
+}

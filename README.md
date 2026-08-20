@@ -1,0 +1,75 @@
+# Ethan's Tweaks
+
+Assorted tweaks to other mods and to the base game.
+
+Alpha. It's been played for tens of hours in a real save, but it's still
+in-progress and things may change; use at your own risk.
+
+Dev notes, TODOs and known rough edges live in
+[docs/dev-notes.md](docs/dev-notes.md).
+
+## Intra-platform launch (base)
+
+A button beside the vanilla "drop to a planet" control that launches the player
+from the space platform they're standing on to another platform parked at the
+same location, riding a cargo pod.
+
+## Molten reduction (base, Vulcanus)
+
+Generates a reverse recipe for every single-molten-ingredient casting recipe:
+plates plus carbon back into molten metal, at a 5% loss, with ingredient counts
+rounded to clean numbers. Steel is excluded — productivity on it (from K2) would
+create infinite resources.
+
+## Maglev (se-space-trains, minimalist-rails)
+
+se-space-trains locomotives draw from the electric network while they're on
+electrified rail, and fall back to their battery packs when they aren't. Power
+draw is metered, so a train only pulls what it's actually burning, and a parked
+one pulls nothing. See [docs/maglev.md](docs/maglev.md) for the design and for
+what it deliberately doesn't do.
+
+Two startup debug settings render the hidden collectors and park them in place.
+
+## Moshine
+
+Moves the electromagnetic-plant prerequisite off planet discovery and onto the
+magnet tech, so the neodymium route doesn't have to go through Fulgora.
+
+## Cerys: Moon of Fulgora
+
+- Recipe rewrites that take light oil out of the moon's chemistry and give
+  methane something to do. See below.
+- Restores `minable_flag` on repaired Fulgoran cryogenic plants so they can be
+  picked up and moved.
+- The Fulgoran teleporter and cryogenic plant can no longer leave Cerys. They're
+  artifacts of Cerys and stay there.
+- Whitelists logistic robots for orbital cargo drops, which Cerys allows only
+  for construction robots.
+
+### Recipe rewrites
+
+All of these are Krastorio 2 aware and run in final fixes, so they land after
+Cerys' own K2 compatibility pass.
+
+**Methane ice dissociation** gives back methane and sulfuric acid instead of
+light oil. Long-chain hydrocarbons out of a methane clathrate is nonsense; the
+moon still needs a reactive fluid, and acid straight out of the ice is less so —
+it stands in for the sulfurous compounds trapped in the matrix, with holmium as
+a catalyst.
+
+**Lubricant synthesis** takes sulfuric acid in place of the light oil that no
+longer exists. Lithium grease is lithium hydroxide reacting with fatty acids, so
+a reactive acid is a fair stand-in and lithium stays the key input.
+
+**Superconductor synthesis** likewise swaps light oil for sulfuric acid, which
+is a real processing chemical in YBCO superconductor synthesis.
+
+**Plastic from methane** gives methane a purpose. Otherwise it's pure waste —
+nothing on Cerys consumes it — while coal is softbanned, so vanilla plastic has
+to be imported or recovered via recycling. With K2 it's oxidative coupling using
+K2's electrolysis oxygen; without it, steam reforming.
+
+**EAF steel** (Krastorio 2 only). K2's steel recipe needs coke, coke comes from
+wood, and Cerys has no wood. Electric arc furnace steelmaking is a real process
+that skips coke and takes carbon directly, which Cerys has from asteroids.
