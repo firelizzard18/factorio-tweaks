@@ -14,6 +14,10 @@ A button beside the vanilla "drop to a planet" control that launches the player
 from the space platform they're standing on to another platform parked at the
 same location, riding a cargo pod.
 
+The animation is a bit derpy — the pod doesn't travel the way you'd expect it to.
+The transitions are hardcoded in the engine and there's nothing a mod can do
+about it.
+
 ## Molten reduction (base, Vulcanus)
 
 Generates a reverse recipe for every single-molten-ingredient casting recipe:
