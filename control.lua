@@ -10,8 +10,17 @@ local maglev = require("scripts.maglev")
 local intra_platform = require("scripts.intra-platform")
 local cerys_minable = require("scripts.cerys-minable")
 
+-- Loading a save raises no controller change, so a player who was already in
+-- remote view gets no button unless the panel happened to be in the save's GUI.
+-- Re-running the check for everyone on init and on mod changes covers that.
 local function setup()
   maglev.init()
+
+  if intra_platform.present then
+    for _, player in pairs(game.players) do
+      intra_platform.on_controller_changed(player)
+    end
+  end
 end
 
 script.on_init(setup)
@@ -97,6 +106,15 @@ if intra_platform.present then
       return
     end
 
+    local player = game.get_player(event.player_index)
+    if player then
+      intra_platform.on_controller_changed(player)
+    end
+  end)
+
+  -- A player joining a running multiplayer game is the other way to arrive in
+  -- remote view without a controller change, so it gets the same check.
+  script.on_event(defines.events.on_player_joined_game, function(event)
     local player = game.get_player(event.player_index)
     if player then
       intra_platform.on_controller_changed(player)
