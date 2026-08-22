@@ -1,0 +1,21 @@
+{
+  "entity": [
+    ["ltl-maglev-collector", "ethan-maglev-collector"],
+    ["ltl-maglev-collector-pole", "ethan-maglev-collector-pole"]
+  ],
+  "item": [
+    ["ltl-maglev-energy-ball", "ethan-maglev-energy-ball"],
+    ["ltl-grid-power", "ethan-grid-power"],
+    ["ltl-maglev-collector", "ethan-maglev-collector"]
+  ],
+  "recipe": [
+    ["ltl-maglev-energy-ball", "ethan-maglev-energy-ball"],
+    ["ltl-eaf-steel", "ethan-eaf-steel"],
+    ["ltl-reduce-iron-plate", "ethan-reduce-iron-plate"],
+    ["ltl-reduce-copper-plate", "ethan-reduce-copper-plate"],
+    ["ltl-reduce-iron-gear-wheel", "ethan-reduce-iron-gear-wheel"],
+    ["ltl-reduce-iron-stick", "ethan-reduce-iron-stick"],
+    ["ltl-reduce-copper-cable", "ethan-reduce-copper-cable"],
+    ["ltl-reduce-low-density-structure", "ethan-reduce-low-density-structure"]
+  ]
+}

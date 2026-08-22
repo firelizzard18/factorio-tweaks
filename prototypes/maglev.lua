@@ -25,12 +25,12 @@ local watts
 -- are added and `install` leaves se-space-trains' locomotive alone, so nothing
 -- can draw from the network or burn grid power. scripts/maglev.lua reads the
 -- same setting.
-local enabled = settings.startup["ltl-maglev"].value
+local enabled = settings.startup["ethan-maglev"].value
 
 -- Startup setting. Off, everything below is invisible and unselectable. On, the
 -- collector and its pole render and the copper wire to the rail network draws,
 -- so you can see which network a train is actually attached to.
-local debug_visible = settings.startup["ltl-maglev-debug-visible"].value
+local debug_visible = settings.startup["ethan-maglev-debug-visible"].value
 
 -- The unit of collected energy. Never burned, never seen: it exists only so the
 -- assembler has something to produce and something to stall on. stack_size = 1
@@ -45,7 +45,7 @@ local debug_visible = settings.startup["ltl-maglev-debug-visible"].value
 -- ageing inside the spawner that laid them.
 local ball = {
   type = "item",
-  name = "ltl-maglev-energy-ball",
+  name = "ethan-maglev-energy-ball",
   -- Temp look: borrow the accumulator icon. Only ever visible in a debug view.
   icon = "__base__/graphics/icons/accumulator.png",
   icon_size = 64,
@@ -74,7 +74,7 @@ local ball = {
 -- than topping up to full, so energy in equals energy out however deep it is.
 local grid_power = {
   type = "item",
-  name = "ltl-grid-power",
+  name = "ethan-grid-power",
   icon = "__base__/graphics/icons/accumulator.png",
   icon_size = 64,
   stack_size = 1,
@@ -83,7 +83,7 @@ local grid_power = {
   weight = 10000000,
   auto_recycle = false,
 
-  fuel_category = "ltl-grid-power",
+  fuel_category = "ethan-grid-power",
   -- Neutral for now: grid power drives the train exactly as well as whatever
   -- it replaced. These are the knobs for making maglev feel different, and the
   -- per-rung knobs if the brownout ladder ever gets built.
@@ -95,12 +95,12 @@ local grid_power = {
 
 local fuel_category = {
   type = "fuel-category",
-  name = "ltl-grid-power",
+  name = "ethan-grid-power",
 }
 
 local recipe_category = {
   type = "recipe-category",
-  name = "ltl-maglev-collection",
+  name = "ethan-maglev-collection",
 }
 
 -- No ingredients: the "ingredient" is the electricity the collector draws while
@@ -108,8 +108,8 @@ local recipe_category = {
 -- energy or a better-than-normal ball.
 local recipe = {
   type = "recipe",
-  name = "ltl-maglev-energy-ball",
-  categories = { "ltl-maglev-collection" },
+  name = "ethan-maglev-energy-ball",
+  categories = { "ethan-maglev-collection" },
   enabled = true,
   hidden = true,
   hidden_in_factoriopedia = true,
@@ -127,7 +127,7 @@ local recipe = {
   -- unblock, and a parked train would draw power forever.
   preserve_products_in_machine_output = true,
   ingredients = {},
-  results = { { type = "item", name = "ltl-maglev-energy-ball", amount = 1 } },
+  results = { { type = "item", name = "ethan-maglev-energy-ball", amount = 1 } },
 }
 
 -- One per locomotive, parked at the locomotive's position at creation and never
@@ -140,7 +140,7 @@ local recipe = {
 -- present only because the field is mandatory.
 local collector = {
   type = "assembling-machine",
-  name = "ltl-maglev-collector",
+  name = "ethan-maglev-collector",
   flags = {
     "not-on-map",
     "placeable-off-grid",
@@ -167,9 +167,9 @@ local collector = {
   collision_box = { { -0.2, -0.2 }, { 0.2, 0.2 } },
   collision_mask = { layers = {}, not_colliding_with_itself = true },
 
-  crafting_categories = { "ltl-maglev-collection" },
+  crafting_categories = { "ethan-maglev-collection" },
   crafting_speed = 1,
-  fixed_recipe = "ltl-maglev-energy-ball",
+  fixed_recipe = "ethan-maglev-energy-ball",
   ingredient_count = 0,
   -- No modules, and no effects even if something tries: productivity here would
   -- be energy out of nothing.
@@ -194,7 +194,7 @@ local collector = {
 -- script wires ignore maximum_wire_distance, so membership follows the wire
 -- rather than the pole's position.
 local supply_pole = table.deepcopy(data.raw["electric-pole"]["small-electric-pole"])
-supply_pole.name = "ltl-maglev-collector-pole"
+supply_pole.name = "ethan-maglev-collector-pole"
 supply_pole.flags = {
   "not-on-map",
   "placeable-off-grid",
@@ -224,14 +224,14 @@ supply_pole.maximum_wire_distance = 0
 -- obtainable, and not used by anything here.
 local collector_placer = {
   type = "item",
-  name = "ltl-maglev-collector",
+  name = "ethan-maglev-collector",
   icon = "__base__/graphics/icons/assembling-machine-1.png",
   icon_size = 64,
   stack_size = 1,
   hidden = true,
   hidden_in_factoriopedia = true,
   auto_recycle = false,
-  place_result = "ltl-maglev-collector",
+  place_result = "ethan-maglev-collector",
 }
 
 if debug_visible then
@@ -339,14 +339,14 @@ function maglev.install()
   -- category it could never be given any of would be pure noise. An unset
   -- fuel_categories means the burner default, which is "chemical".
   burner.fuel_categories = burner.fuel_categories or { "chemical" }
-  table.insert(burner.fuel_categories, data.raw.item["ltl-grid-power"].fuel_category)
+  table.insert(burner.fuel_categories, data.raw.item["ethan-grid-power"].fuel_category)
 
   -- The collector is the entity the electric network's consumption breakdown
   -- attributes maglev draw to, and "assembling machine" there tells the player
   -- nothing. Wear the locomotive's icon so the draw reads as the trains it
   -- powers. Both fields are assigned so whichever form the locomotive doesn't
   -- use is cleared rather than left over from the placeholder.
-  local built = data.raw["assembling-machine"]["ltl-maglev-collector"]
+  local built = data.raw["assembling-machine"]["ethan-maglev-collector"]
   built.icon = locomotive.icon
   built.icons = locomotive.icons
   built.icon_size = locomotive.icon_size
@@ -424,16 +424,16 @@ function apply(power)
   -- A machine's draw while crafting is its sustained supply, since it crafts
   -- continuously for as long as anything keeps taking the output. The delivered
   -- quantum is unchanged, so drawing `1/efficiency` of it is the loss.
-  data.raw["assembling-machine"]["ltl-maglev-collector"].energy_usage =
+  data.raw["assembling-machine"]["ethan-maglev-collector"].energy_usage =
     string.format("%.0fW", power / efficiency)
-  data.raw["recipe"]["ltl-maglev-energy-ball"].energy_required = craft_seconds
+  data.raw["recipe"]["ethan-maglev-energy-ball"].energy_required = craft_seconds
   -- fuel_value is the cap on remaining_burning_fuel, so it is the buffer depth.
-  local fuel = data.raw["item"]["ltl-grid-power"]
+  local fuel = data.raw["item"]["ethan-grid-power"]
   fuel.fuel_value = string.format("%.0fJ", quantum * buffer_quanta)
   -- The engine has no per-item effectivity, so the only place the player can be
   -- told about the loss is the fuel item's own tooltip.
   fuel.localised_description = {
-    "item-description.ltl-grid-power",
+    "item-description.ethan-grid-power",
     string.format("%.0f", efficiency * 100),
   }
 end

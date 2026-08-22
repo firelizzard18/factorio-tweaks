@@ -40,7 +40,7 @@ Everything else follows:
 
 ### Why the ball and the burned item are separate prototypes
 
-`ltl-maglev-energy-ball` is what the collector produces and stalls on; `ltl-grid-power` is what
+`ethan-maglev-energy-ball` is what the collector produces and stalls on; `ethan-grid-power` is what
 burns. Nothing ever burns the ball, and it carries no fuel properties at all. Keeping them apart
 means the burned item's `fuel_value` and multipliers can be changed — or swapped for a ladder of
 items, see below — without disturbing the collector's energy accounting.
@@ -76,7 +76,7 @@ to no network, so "maglev only runs on maglev track" falls out for free.
 
 ## The prototypes
 
-**Energy ball** (`ltl-maglev-energy-ball`) — `stack_size = 1`, hidden, no fuel properties. The
+**Energy ball** (`ethan-maglev-energy-ball`) — `stack_size = 1`, hidden, no fuel properties. The
 stack size does real work: an assembling machine stalls when its output slot cannot hold another
 craft, so the collector produces exactly one and blocks.
 
@@ -87,12 +87,12 @@ timer starts the moment anything pulls the ball out, so a ball taken by hand in 
 vanishes. Spoilage is behind the `spoiling` feature flag, so without Space Age the deletion
 silently doesn't happen — which fails open.
 
-**Grid power** (`ltl-grid-power`) — its own `fuel_category`, written straight into
+**Grid power** (`ethan-grid-power`) — its own `fuel_category`, written straight into
 `burner.currently_burning`, never placed in the fuel inventory. `fuel_emissions_multiplier = 0`,
 since the pollution was already emitted by whatever generated the electricity. Its `fuel_value`
 is the cap on `remaining_burning_fuel`, so that value *is* the locomotive's buffer depth.
 
-**Collector** (`ltl-maglev-collector`) — one assembling machine per locomotive.
+**Collector** (`ethan-maglev-collector`) — one assembling machine per locomotive.
 `energy_source.drain = "0W"` so a blocked machine costs exactly nothing; no modules and
 `allowed_effects = {}` so productivity cannot mint free energy; a small but **non-nil**
 collision box with an empty collision mask, because supply-area coverage is decided by collision
@@ -100,7 +100,7 @@ box and an entity without one may never register as covered. A hidden placer ite
 for compatibility: some mods (Factory Planner, factoriolab-export) walk items to build an
 entity→item map and crash on a crafting machine that has no entry.
 
-**Supply pole** (`ltl-maglev-collector-pole`) — one per locomotive, co-located with its
+**Supply pole** (`ethan-maglev-collector-pole`) — one per locomotive, co-located with its
 collector. `supply_area_distance = 0.5` covers exactly the tile it sits on;
 `maximum_wire_distance = 0` so nothing can reach it on its own — otherwise a player pole built
 beside a parked pair would auto-connect and the train would draw from that network for ever.
@@ -264,7 +264,7 @@ The ladder rests on an assumption that was never measured: that locomotive fuel 
 independent of `fuel_acceleration_multiplier` — a loco burns `max_power / effectivity` whenever
 the engine is on, and the multiplier scales force only. If that's wrong and consumption scales
 with the multiplier, burn duration becomes `1/r²` and the rung should be `fuel_value = Q` flat
-with the multiplier doing all the work. Both multipliers on `ltl-grid-power` are currently 1.0,
+with the multiplier doing all the work. Both multipliers on `ethan-grid-power` are currently 1.0,
 so nothing depends on this today. To measure, compare joules per second at full throttle on two
 fuels with different multipliers:
 

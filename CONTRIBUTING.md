@@ -7,7 +7,7 @@ Read the notes before changing anything.
 - [docs/maglev.md](docs/maglev.md) — the maglev design. Read this in full before
   touching anything under maglev.
 
-Most of what looks arbitrary isn't. Prototype names carry an `ltl-` prefix that
+Most of what looks arbitrary isn't. Prototype names carry an `ethan-` prefix that
 can't be renamed without invalidating saves; the collectors park a million tiles
 from anything for a reason; the fuel transfer is additive, one quantum at a time,
 for a reason; the energy ball and the item that actually burns are separate

@@ -11,11 +11,11 @@ local function install()
     return
   end
 
-  if settings.startup["ltl-cerys-methane-chemistry"].value then
+  if settings.startup["ethan-cerys-methane-chemistry"].value then
     methane_chemistry()
   end
 
-  if settings.startup["ltl-cerys-plastic-from-methane"].value then
+  if settings.startup["ethan-cerys-plastic-from-methane"].value then
     plastic_from_methane()
   end
 
@@ -23,7 +23,7 @@ local function install()
   -- around the moon, but they have no business anywhere else. Blocked at both
   -- ends -- the item cannot ride a rocket, and the entity cannot be placed off
   -- Cerys even if a stack gets there some other way.
-  if settings.startup["ltl-cerys-ruins-are-local"].value then
+  if settings.startup["ethan-cerys-ruins-are-local"].value then
     for _, name in pairs({ "cerys-fulgoran-teleporter", "cerys-fulgoran-cryogenic-plant" }) do
       data.raw.item[name].weight = heaviest_rocket_lift() + 1
       data.raw["assembling-machine"][name].surface_conditions = { radiation_min }
@@ -48,7 +48,7 @@ function methane_chemistry()
     { type = "fluid", name = "sulfuric-acid", amount = 1000 },
     { type = "fluid", name = "methane", amount = 2000 },
   }
-  dissociation.localised_description = { "ltl-cerys.methane-ice-dissociation-description" }
+  dissociation.localised_description = { "ethan-cerys.methane-ice-dissociation-description" }
 
   -- Light oil is gone, so lubricant synthesis needs a new fluid. Lithium grease
   -- is really lithium hydroxide reacting with fatty acids, so sulfuric acid as
@@ -62,9 +62,9 @@ function methane_chemistry()
     end
   end
   -- Cerys' own description talks about condensing hydrocarbons.
-  lubricant.localised_description = { "ltl-cerys.lubricant-synthesis-description" }
+  lubricant.localised_description = { "ethan-cerys.lubricant-synthesis-description" }
   data.raw.technology["cerys-lubricant-synthesis"].localised_description =
-    { "ltl-cerys.lubricant-synthesis-technology-description" }
+    { "ethan-cerys.lubricant-synthesis-technology-description" }
 
   data:extend({
     -- The vanilla superconductor recipe takes light oil, which no longer exists
@@ -111,7 +111,7 @@ function plastic_from_methane()
     {
       type = "recipe",
       name = "cerys-plastic-from-methane",
-      localised_description = { "ltl-cerys." .. route .. "-description" },
+      localised_description = { "ethan-cerys." .. route .. "-description" },
       categories = { "chemistry" },
       energy_required = 1,
       ingredients = {

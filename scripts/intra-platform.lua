@@ -14,9 +14,9 @@
 
 local platform = {}
 
-local button_name = "ltl-intra-platform-launch"
-local panel_name = "ltl-intra-platform-panel"
-local picker_name = "ltl-intra-platform-picker"
+local button_name = "ethan-intra-platform-launch"
+local panel_name = "ethan-intra-platform-panel"
+local picker_name = "ethan-intra-platform-picker"
 
 -- Offsets in logical pixels, scaled by the player's UI scale on the way into
 -- element.location, which is physical. Tuned against the vanilla remote view
@@ -71,7 +71,7 @@ function platform.on_click(player, element)
     return
   end
 
-  local index = element.tags.ltl_platform
+  local index = element.tags.ethan_platform
   if type(index) ~= "number" then
     return
   end
@@ -118,7 +118,7 @@ function launch(player, destination)
   local hub = origin and origin.hub
   local pod = hub and hub.valid and hub.create_cargo_pod({})
   if not pod then
-    print_error(player, { "ltl-intra-platform.no-hatch" })
+    print_error(player, { "ethan-intra-platform.no-hatch" })
     return
   end
 
@@ -141,13 +141,13 @@ function open_picker(player)
   local surface = player.physical_surface
   local origin = surface and surface.platform
   if not (origin and location_name(origin)) then
-    print_error(player, { "ltl-intra-platform.not-in-orbit" })
+    print_error(player, { "ethan-intra-platform.not-in-orbit" })
     return
   end
 
   local list = destinations(player)
   if #list == 0 then
-    print_error(player, { "ltl-intra-platform.no-destinations" })
+    print_error(player, { "ethan-intra-platform.no-destinations" })
     return
   end
 
@@ -157,7 +157,7 @@ function open_picker(player)
   local frame = player.gui.top.add({
     type = "frame",
     name = picker_name,
-    caption = { "ltl-intra-platform.picker-title" },
+    caption = { "ethan-intra-platform.picker-title" },
     direction = "vertical",
   })
 
@@ -181,7 +181,7 @@ function open_picker(player)
       type = "button",
       style = "list_box_item",
       caption = candidate.name,
-      tags = { ltl_platform = candidate.index },
+      tags = { ethan_platform = candidate.index },
     })
     row.style.horizontally_stretchable = true
     row.style.horizontal_align = "left"
@@ -257,7 +257,7 @@ function show(player)
       name = button_name,
       style = "frame_action_button",
       sprite = "entity/cargo-pod",
-      tooltip = { "ltl-intra-platform.launch-tooltip" },
+      tooltip = { "ethan-intra-platform.launch-tooltip" },
     })
   end
 
@@ -293,7 +293,7 @@ end
 -- the check moved to the click, where a state that cannot launch says so.
 ---@param player LuaPlayer
 function wanted(player)
-  if not settings.get_player_settings(player)["ltl-intra-platform-launch"].value then
+  if not settings.get_player_settings(player)["ethan-intra-platform-launch"].value then
     return false
   end
 

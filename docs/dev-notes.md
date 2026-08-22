@@ -1,10 +1,5 @@
 # Dev notes
 
-## TODO
-
-- Remove all the LTL references
-- Put tweaks behind settings
-
 ## Maglev grid power
 
 The design and its rationale are in [maglev.md](maglev.md). What follows is the
@@ -78,18 +73,12 @@ thousand is worth measuring.
 
 Both startup, both default false, both in [settings.lua](settings.lua):
 
-- `ltl-maglev-debug-visible` renders the collectors, poles and copper wires, so
+- `ethan-maglev-debug-visible` renders the collectors, poles and copper wires, so
   you can see which network a train is actually attached to. The sprites it uses
   are vanilla placeholders.
-- `ltl-maglev-debug-park-in-place` leaves each pair where its locomotive was
+- `ethan-maglev-debug-park-in-place` leaves each pair where its locomotive was
   built instead of out in the hinterlands. Carries the tile-sharing bug that
   far-parking exists to avoid, so it's for looking, not for playing.
 
 Outside debug mode the collector wears the locomotive's icon, so maglev draw
 shows up in the electric statistics as a maglev locomotive.
-
-## Note on prototype names
-
-Everything moved here from the previous mod kept its `ltl-` prototype, setting,
-and locale prefixes. Renaming them would invalidate every existing save that has
-a maglev collector, a grid power item, or a debug setting set.

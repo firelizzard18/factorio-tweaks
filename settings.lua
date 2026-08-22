@@ -11,7 +11,7 @@ data:extend({
   -- -------------------------------------------------------------------------
   {
     type = "bool-setting",
-    name = "ltl-maglev",
+    name = "ethan-maglev",
     setting_type = "startup",
     default_value = true,
     order = "a[maglev]-a[enable]",
@@ -21,7 +21,7 @@ data:extend({
   -- Startup, because it only changes prototype appearance.
   {
     type = "bool-setting",
-    name = "ltl-maglev-debug-visible",
+    name = "ethan-maglev-debug-visible",
     setting_type = "startup",
     default_value = false,
     order = "a[maglev]-y[debug-visible]",
@@ -31,7 +31,7 @@ data:extend({
   -- far-parked pairs can be looked at where they actually are.
   {
     type = "bool-setting",
-    name = "ltl-maglev-debug-park-in-place",
+    name = "ethan-maglev-debug-park-in-place",
     setting_type = "startup",
     default_value = false,
     order = "a[maglev]-z[debug-park-in-place]",
@@ -45,7 +45,7 @@ data:extend({
   -- without affecting anyone else.
   {
     type = "bool-setting",
-    name = "ltl-intra-platform-launch",
+    name = "ethan-intra-platform-launch",
     setting_type = "runtime-per-user",
     default_value = true,
     order = "f[interface]-a[intra-platform-launch]",
@@ -58,35 +58,35 @@ data:extend({
   -- together: taking light oil out of dissociation is what forces the other two.
   {
     type = "bool-setting",
-    name = "ltl-cerys-methane-chemistry",
+    name = "ethan-cerys-methane-chemistry",
     setting_type = "startup",
     default_value = true,
     order = "b[cerys]-a[methane-chemistry]",
   },
   {
     type = "bool-setting",
-    name = "ltl-cerys-plastic-from-methane",
+    name = "ethan-cerys-plastic-from-methane",
     setting_type = "startup",
     default_value = true,
     order = "b[cerys]-b[plastic-from-methane]",
   },
   {
     type = "bool-setting",
-    name = "ltl-cerys-movable-cryo-plants",
+    name = "ethan-cerys-movable-cryo-plants",
     setting_type = "startup",
     default_value = true,
     order = "b[cerys]-d[movable-cryo-plants]",
   },
   {
     type = "bool-setting",
-    name = "ltl-cerys-ruins-are-local",
+    name = "ethan-cerys-ruins-are-local",
     setting_type = "startup",
     default_value = true,
     order = "b[cerys]-c[ruins-are-local]",
   },
   {
     type = "bool-setting",
-    name = "ltl-cerys-logistic-drops",
+    name = "ethan-cerys-logistic-drops",
     setting_type = "startup",
     default_value = true,
     order = "b[cerys]-e[logistic-drops]",
@@ -97,21 +97,21 @@ data:extend({
   -- -------------------------------------------------------------------------
   {
     type = "bool-setting",
-    name = "ltl-k2-eaf-steel",
+    name = "ethan-k2-eaf-steel",
     setting_type = "startup",
     default_value = true,
     order = "c[krastorio]-a[eaf-steel]",
   },
   {
     type = "bool-setting",
-    name = "ltl-moshine-tech-reorder",
+    name = "ethan-moshine-tech-reorder",
     setting_type = "startup",
     default_value = true,
     order = "d[moshine]-a[tech-reorder]",
   },
   {
     type = "bool-setting",
-    name = "ltl-molten-reduction",
+    name = "ethan-molten-reduction",
     setting_type = "startup",
     default_value = true,
     order = "e[molten-reduction]-a[enable]",

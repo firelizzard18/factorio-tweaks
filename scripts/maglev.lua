@@ -6,12 +6,12 @@
 -- Each tracked locomotive owns a pair of hidden entities, parked on a tile of
 -- their own and never moved again -- see park_position:
 --
---   pole       ltl-maglev-collector-pole. Carries network membership. A
+--   pole       ethan-maglev-collector-pole. Carries network membership. A
 --              script-origin copper wire runs from here to the hidden pole on
 --              whatever rail the train is currently over, and script wires skip
 --              the reach check, so membership follows the wire rather than the
 --              pole's position.
---   collector  ltl-maglev-collector. An assembling machine sitting in that
+--   collector  ethan-maglev-collector. An assembling machine sitting in that
 --              pole's one-tile supply area, slowly crafting energy balls out of
 --              nothing but electricity.
 --
@@ -35,11 +35,11 @@ maglev.locomotive_name = "space-locomotive"
 -- doesn't exist is a load error.
 -- Also gated on the startup setting: with it off, prototypes/maglev.lua adds
 -- none of the entities this would try to place.
-maglev.present = script.active_mods["se-space-trains"] ~= nil and settings.startup["ltl-maglev"].value
+maglev.present = script.active_mods["se-space-trains"] ~= nil and settings.startup["ethan-maglev"].value
 
-maglev.collector_name = "ltl-maglev-collector"
-maglev.pole_name = "ltl-maglev-collector-pole"
-maglev.fuel_name = "ltl-grid-power"
+maglev.collector_name = "ethan-maglev-collector"
+maglev.pole_name = "ethan-maglev-collector-pole"
+maglev.fuel_name = "ethan-grid-power"
 
 -- How many quanta deep the locomotive's buffer is. Set in prototypes/maglev.lua,
 -- which sizes the fuel item's fuel_value as this many; the two have to agree or
@@ -79,7 +79,7 @@ maglev.park_spacing = 2
 
 -- Startup setting: park pairs at their locomotive instead, so they can be looked
 -- at without flying to the corner of the map. Carries the tile-sharing bug above.
-local park_in_place = settings.startup["ltl-maglev-debug-park-in-place"].value
+local park_in_place = settings.startup["ethan-maglev-debug-park-in-place"].value
 
 local create_pair, destroy_pair, park_position, attach, rail_pole_under, transfer
 local energy_per_ball, buffer_capacity

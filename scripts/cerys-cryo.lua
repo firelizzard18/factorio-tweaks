@@ -17,7 +17,7 @@ local plant_name = "cerys-fulgoran-cryogenic-plant"
 -- Naming a prototype no loaded mod defines is an error, so control.lua skips the
 -- registration entirely without Cerys.
 cerys_cryo.present = script.active_mods["Cerys-Moon-of-Fulgora"] ~= nil
-  and settings.startup["ltl-cerys-movable-cryo-plants"].value
+  and settings.startup["ethan-cerys-movable-cryo-plants"].value
 
 cerys_cryo.sweep_interval = 300
 

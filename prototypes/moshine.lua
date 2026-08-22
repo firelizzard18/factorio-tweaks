@@ -10,7 +10,7 @@
 -- Final fixes so this runs after Moshine has finished assembling the techs.
 
 local function install()
-  if not settings.startup["ltl-moshine-tech-reorder"].value then
+  if not settings.startup["ethan-moshine-tech-reorder"].value then
     return
   end
 

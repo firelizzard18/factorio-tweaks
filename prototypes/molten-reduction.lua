@@ -60,7 +60,7 @@ local function harvest_casting_recipes()
 end
 
 local function install()
-  if not settings.startup["ltl-molten-reduction"].value then
+  if not settings.startup["ethan-molten-reduction"].value then
     return
   end
 
@@ -76,12 +76,12 @@ local function install()
       data:extend({
         {
           type = "recipe",
-          name = "ltl-reduce-" .. entry.product_name,
+          name = "ethan-reduce-" .. entry.product_name,
           localised_name = {
             "",
             { "item-name." .. entry.product_name },
             " ",
-            { "ltl-molten-reduction.suffix" },
+            { "ethan-molten-reduction.suffix" },
           },
           icon = product_item.icon,
           icons = product_item.icons,

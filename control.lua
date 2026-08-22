@@ -92,7 +92,7 @@ if intra_platform.present then
   -- the player already standing in remote view. Re-running the same check that
   -- puts it on screen adds or removes it on the spot.
   script.on_event(defines.events.on_runtime_mod_setting_changed, function(event)
-    if event.setting ~= "ltl-intra-platform-launch" then
+    if event.setting ~= "ethan-intra-platform-launch" then
       return
     end
 

@@ -2,7 +2,7 @@
 -- that rewrites K2's recipes.
 
 local function install()
-  if not (mods["Krastorio2"] and settings.startup["ltl-k2-eaf-steel"].value) then
+  if not (mods["Krastorio2"] and settings.startup["ethan-k2-eaf-steel"].value) then
     return
   end
 
@@ -16,7 +16,7 @@ local function install()
   data:extend({
     {
       type = "recipe",
-      name = "ltl-eaf-steel",
+      name = "ethan-eaf-steel",
       categories = { "electromagnetics", "smelting" },
       energy_required = 16,
       ingredients = {
