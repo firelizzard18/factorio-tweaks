@@ -3,12 +3,12 @@
 -- Factorio allows exactly one handler per event, so this file owns every
 -- registration and fans each event out to the systems that care: maglev grid
 -- power in scripts/maglev.lua, the intra-platform launch button in
--- scripts/intra-platform.lua, and the Cerys cryogenic plant fixup in
--- scripts/cerys-cryo.lua.
+-- scripts/intra-platform.lua, and the Cerys ruin fixup in
+-- scripts/cerys-minable.lua.
 
 local maglev = require("scripts.maglev")
 local intra_platform = require("scripts.intra-platform")
-local cerys_cryo = require("scripts.cerys-cryo")
+local cerys_minable = require("scripts.cerys-minable")
 
 local function setup()
   maglev.init()
@@ -60,9 +60,10 @@ if maglev.present then
   script.on_nth_tick(maglev.deliver_interval, maglev.deliver)
 end
 
--- Cerys keeps clearing minable_flag on its cryogenic plants; put it back.
-if cerys_cryo.present then
-  script.on_nth_tick(cerys_cryo.sweep_interval, cerys_cryo.sweep)
+-- Cerys keeps clearing minable_flag on its cryogenic plants and crushers; put it
+-- back.
+if cerys_minable.present then
+  script.on_nth_tick(cerys_minable.sweep_interval, cerys_minable.sweep)
 end
 
 -- ---------------------------------------------------------------------------

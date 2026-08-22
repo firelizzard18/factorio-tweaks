@@ -24,7 +24,11 @@ local function install()
   -- ends -- the item cannot ride a rocket, and the entity cannot be placed off
   -- Cerys even if a stack gets there some other way.
   if settings.startup["ethan-cerys-ruins-are-local"].value then
-    for _, name in pairs({ "cerys-fulgoran-teleporter", "cerys-fulgoran-cryogenic-plant" }) do
+    for _, name in pairs({
+      "cerys-fulgoran-teleporter",
+      "cerys-fulgoran-cryogenic-plant",
+      "cerys-fulgoran-crusher",
+    }) do
       data.raw.item[name].weight = heaviest_rocket_lift() + 1
       data.raw["assembling-machine"][name].surface_conditions = { radiation_min }
     end

@@ -56,10 +56,10 @@ magnet tech, so the neodymium route doesn't have to go through Fulgora.
 
 - Recipe rewrites that take light oil out of the moon's chemistry and give
   methane something to do. See below.
-- Restores `minable_flag` on repaired Fulgoran cryogenic plants so they can be
-  picked up and moved.
-- The Fulgoran teleporter and cryogenic plant can no longer leave Cerys. They're
-  artifacts of Cerys and stay there.
+- Restores `minable_flag` on repaired Fulgoran cryogenic plants and crushers so
+  they can be picked up and moved.
+- The Fulgoran teleporter, cryogenic plant and crusher can no longer leave
+  Cerys. They're artifacts of Cerys and stay there.
 - Whitelists logistic robots for orbital cargo drops, which Cerys allows only
   for construction robots.
 
