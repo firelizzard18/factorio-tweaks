@@ -293,6 +293,10 @@ else
       },
     },
   }
+  -- The vanilla pole has one connection point per sprite direction; our
+  -- replacement picture has a single direction, and the engine requires the
+  -- two counts to match.
+  supply_pole.connection_points = { supply_pole.connection_points[1] }
   -- Without this you get a copper wire stretched from every parked pole to
   -- wherever its train currently is.
   supply_pole.draw_copper_wires = false
