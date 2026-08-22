@@ -98,6 +98,13 @@ data:extend({
     default_value = true,
     order = "b[cerys]-f[hydrogen-bomb-fuel]",
   },
+  {
+    type = "bool-setting",
+    name = "ethan-cerys-rhu-heaters",
+    setting_type = "startup",
+    default_value = true,
+    order = "b[cerys]-g[rhu-heaters]",
+  },
 
   -- -------------------------------------------------------------------------
   -- Other mods

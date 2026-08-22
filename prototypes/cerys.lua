@@ -4,7 +4,7 @@
 
 local radiation_min = { property = "cerys-ambient-radiation", min = 400 }
 
-local methane_chemistry, plastic_from_methane, hydrogen_bomb_fuel, heaviest_rocket_lift
+local methane_chemistry, plastic_from_methane, hydrogen_bomb_fuel, rhu_heaters, heaviest_rocket_lift
 
 local function install()
   if not mods["Cerys-Moon-of-Fulgora"] then
@@ -21,6 +21,10 @@ local function install()
 
   if settings.startup["ethan-cerys-hydrogen-bomb-fuel"].value then
     hydrogen_bomb_fuel()
+  end
+
+  if settings.startup["ethan-cerys-rhu-heaters"].value then
+    rhu_heaters()
   end
 
   -- The Fulgoran ruins are artifacts of Cerys: minable, so they can be moved
@@ -161,6 +165,51 @@ function hydrogen_bomb_fuel()
   end
 
   bomb.ingredients = ingredients
+end
+
+-- Cerys' radiative heater asks for plutonium-238 to build and then burns
+-- ordinary chemical fuel, which is the wrong way round for something shaped
+-- like a radioisotope heater unit: the plutonium is the heat source, not a
+-- construction material. So the Pu-238 comes out of the recipe and becomes the
+-- fuel, and the heater stops accepting anything else.
+function rhu_heaters()
+  -- A category of its own, because Cerys' "chemical-or-radiative" has solid fuel
+  -- in it and the whole point is that the heater cannot burn solid fuel.
+  data:extend({
+    {
+      type = "fuel-category",
+      name = "ethan-radioisotope",
+    },
+  })
+
+  -- 1 GJ is a little under thirteen minutes in a heater at 1300kW, so one
+  -- centrifuge running mixed oxide waste feeds about thirty of them.
+  local plutonium = data.raw.item["plutonium-238"]
+  plutonium.fuel_category = "ethan-radioisotope"
+  plutonium.fuel_value = "1GJ"
+  plutonium.fuel_emissions_multiplier = 0
+
+  -- Nothing is burning, so no pollution, and one slot because there is no reason
+  -- to buffer two of these.
+  local heater = data.raw.reactor["cerys-radiative-heater"]
+  heater.energy_source.fuel_categories = { "ethan-radioisotope" }
+  heater.energy_source.fuel_inventory_size = 1
+  heater.energy_source.emissions_per_minute = { pollution = 0 }
+
+  -- Heat pipes in place of the plutonium: the heater emits heat and nothing
+  -- else, so it is a radioisotope heater unit, not a generator -- a plutonium
+  -- slug strapped to a radiator, with the pipes as the path between them.
+  local recipe = data.raw.recipe["cerys-radiative-heater"]
+  for _, ingredient in pairs(recipe.ingredients) do
+    if ingredient.name == "plutonium-238" then
+      ingredient.name = "heat-pipe"
+      ingredient.amount = 20
+    end
+  end
+
+  -- Nothing left in the recipe needs Cerys' ambient radiation, so the heater can
+  -- be built anywhere. The plutonium it runs on still has to come from here.
+  recipe.surface_conditions = nil
 end
 
 -- A rocket refuses cargo heavier than the silo's lift weight, so one gram over
