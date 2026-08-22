@@ -35,6 +35,15 @@ what it deliberately doesn't do.
 
 Two startup debug settings render the hidden collectors and park them in place.
 
+## Krastorio 2
+
+**EAF steel.** K2 routes all steel through coke, and coke comes from wood, so
+anywhere without trees leaves you importing steel or scraping it out of
+recycling. Electric arc furnace steelmaking is a real process that skips coke
+and takes carbon directly, so this adds it as a wood-free route: more energy and
+a worse ratio than the coke chain, available on any surface. Cerys is where it
+matters most — no wood at all there — but the gap isn't specific to Cerys.
+
 ## Moshine
 
 Moves the electromagnetic-plant prerequisite off planet discovery and onto the
@@ -74,6 +83,3 @@ nothing on Cerys consumes it — while coal is softbanned, so vanilla plastic ha
 to be imported or recovered via recycling. With K2 it's oxidative coupling using
 K2's electrolysis oxygen; without it, steam reforming.
 
-**EAF steel** (Krastorio 2 only). K2's steel recipe needs coke, coke comes from
-wood, and Cerys has no wood. Electric arc furnace steelmaking is a real process
-that skips coke and takes carbon directly, which Cerys has from asteroids.

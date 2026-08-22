@@ -43,30 +43,6 @@ local function install()
   data.raw.technology["cerys-lubricant-synthesis"].localised_description =
     { "ltl-cerys.lubricant-synthesis-technology-description" }
 
-  if mods["Krastorio2"] then
-    -- K2's steel recipe needs coke, which comes from wood, and Cerys has no
-    -- wood. Electric arc furnace steelmaking is a real process that skips coke
-    -- and takes carbon directly, which Cerys has from asteroids.
-    data:extend({
-      {
-        type = "recipe",
-        name = "cerys-eaf-steel",
-        categories = { "electromagnetics", "smelting" },
-        energy_required = 16,
-        ingredients = {
-          { type = "item", name = "carbon", amount = 1 },
-          { type = "item", name = "iron-plate", amount = 10 },
-        },
-        results = {
-          { type = "item", name = "steel-plate", amount = 5 },
-        },
-        surface_conditions = { radiation_min },
-        enabled = true,
-        allow_productivity = true,
-      },
-    })
-  end
-
   local plastic_oxidant, plastic_route
   if mods["Krastorio2"] then
     plastic_oxidant, plastic_route = "kr-oxygen", "plastic-from-methane-oxidative"
