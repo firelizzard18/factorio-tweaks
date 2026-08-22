@@ -4,7 +4,7 @@
 
 local radiation_min = { property = "cerys-ambient-radiation", min = 400 }
 
-local methane_chemistry, plastic_from_methane, heaviest_rocket_lift
+local methane_chemistry, plastic_from_methane, hydrogen_bomb_fuel, heaviest_rocket_lift
 
 local function install()
   if not mods["Cerys-Moon-of-Fulgora"] then
@@ -17,6 +17,10 @@ local function install()
 
   if settings.startup["ethan-cerys-plastic-from-methane"].value then
     plastic_from_methane()
+  end
+
+  if settings.startup["ethan-cerys-hydrogen-bomb-fuel"].value then
+    hydrogen_bomb_fuel()
   end
 
   -- The Fulgoran ruins are artifacts of Cerys: minable, so they can be moved
@@ -130,6 +134,33 @@ function plastic_from_methane()
       allow_productivity = true,
     },
   })
+end
+
+-- A thermonuclear weapon's fusion fuel is lithium-6 deuteride: the fission
+-- primary's neutrons breed tritium off the lithium in place, and it fuses with
+-- the deuterium it is already bound to. Nothing about that works with ordinary
+-- hydrogen, which is what Cerys' own Krastorio 2 compat pass puts in the recipe.
+-- Lithium comes off the icebergs here, and K2's heavy water is the deuterium.
+-- Without K2 there is no deuterium source in the game, so lithium goes in alone.
+function hydrogen_bomb_fuel()
+  local bomb = data.raw.recipe["cerys-hydrogen-bomb"]
+
+  local ingredients = {}
+  for _, ingredient in pairs(bomb.ingredients) do
+    if not (ingredient.type == "fluid" and ingredient.name == "kr-hydrogen") then
+      table.insert(ingredients, ingredient)
+    end
+  end
+  table.insert(ingredients, { type = "item", name = "lithium-plate", amount = 50 })
+
+  if mods["Krastorio2"] then
+    table.insert(ingredients, { type = "fluid", name = "kr-heavy-water", amount = 50 })
+    bomb.localised_description = { "ethan-cerys.hydrogen-bomb-deuteride-description" }
+  else
+    bomb.localised_description = { "ethan-cerys.hydrogen-bomb-lithium-description" }
+  end
+
+  bomb.ingredients = ingredients
 end
 
 -- A rocket refuses cargo heavier than the silo's lift weight, so one gram over

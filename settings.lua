@@ -91,6 +91,13 @@ data:extend({
     default_value = true,
     order = "b[cerys]-e[logistic-drops]",
   },
+  {
+    type = "bool-setting",
+    name = "ethan-cerys-hydrogen-bomb-fuel",
+    setting_type = "startup",
+    default_value = true,
+    order = "b[cerys]-f[hydrogen-bomb-fuel]",
+  },
 
   -- -------------------------------------------------------------------------
   -- Other mods
