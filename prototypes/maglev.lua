@@ -21,6 +21,12 @@ local maglev = {}
 local apply
 local watts
 
+-- Startup setting gating the whole feature. Off, none of the prototypes below
+-- are added and `install` leaves se-space-trains' locomotive alone, so nothing
+-- can draw from the network or burn grid power. scripts/maglev.lua reads the
+-- same setting.
+local enabled = settings.startup["ltl-maglev"].value
+
 -- Startup setting. Off, everything below is invisible and unselectable. On, the
 -- collector and its pole render and the copper wire to the rail network draws,
 -- so you can see which network a train is actually attached to.
@@ -295,16 +301,18 @@ else
   supply_pole.radius_visualisation_picture = nil
 end
 
-data:extend({
-  ball,
-  grid_power,
-  fuel_category,
-  recipe_category,
-  recipe,
-  collector,
-  collector_placer,
-  supply_pole,
-})
+if enabled then
+  data:extend({
+    ball,
+    grid_power,
+    fuel_category,
+    recipe_category,
+    recipe,
+    collector,
+    collector_placer,
+    supply_pole,
+  })
+end
 
 -- Everything that has to happen to se-space-trains' locomotive once its
 -- prototype is final: teach it to burn grid power, dress the collector up as the
@@ -315,6 +323,10 @@ data:extend({
 -- se-space-trains -- and so the power figure below is the one the game will
 -- actually use.
 function maglev.install()
+  if not enabled then
+    return
+  end
+
   local locomotive = data.raw.locomotive["space-locomotive"]
   if not (locomotive and locomotive.energy_source.type == "burner") then
     return
@@ -441,6 +453,8 @@ end
 -- locomotive's actual max_power once se-space-trains has loaded; this value only
 -- survives when that mod isn't installed, in which case nothing can burn grid
 -- power anyway.
-apply(fallback_watts)
+if enabled then
+  apply(fallback_watts)
+end
 
 return maglev

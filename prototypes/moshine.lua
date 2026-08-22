@@ -10,6 +10,10 @@
 -- Final fixes so this runs after Moshine has finished assembling the techs.
 
 local function install()
+  if not settings.startup["ltl-moshine-tech-reorder"].value then
+    return
+  end
+
   local discovery = data.raw.technology["planet-discovery-moshine"]
   local magnet = data.raw.technology["moshine-tech-magnet"]
   if not (discovery and magnet) then

@@ -55,8 +55,10 @@ end
 -- plain rail doesn't change the train's state. Rewiring is cheap to do rarely;
 -- fuel has to be handed over at the rate the collectors produce it, or the
 -- locomotive spends most of each interval coasting on an empty buffer.
-script.on_nth_tick(maglev.sweep_interval, maglev.sweep)
-script.on_nth_tick(maglev.deliver_interval, maglev.deliver)
+if maglev.present then
+  script.on_nth_tick(maglev.sweep_interval, maglev.sweep)
+  script.on_nth_tick(maglev.deliver_interval, maglev.deliver)
+end
 
 -- Cerys keeps clearing minable_flag on its cryogenic plants; put it back.
 if cerys_cryo.present then
@@ -80,6 +82,20 @@ script.on_event(defines.events.on_gui_closed, function(event)
   local element = event.element
   if player and element and element.valid then
     intra_platform.on_closed(player, element)
+  end
+end)
+
+-- The launch button is per-user and runtime, so it can be turned on or off with
+-- the player already standing in remote view. Re-running the same check that
+-- puts it on screen adds or removes it on the spot.
+script.on_event(defines.events.on_runtime_mod_setting_changed, function(event)
+  if event.setting ~= "ltl-intra-platform-launch" then
+    return
+  end
+
+  local player = game.get_player(event.player_index)
+  if player then
+    intra_platform.on_controller_changed(player)
   end
 end)
 

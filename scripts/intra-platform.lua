@@ -285,6 +285,10 @@ end
 -- looking, and in remote view that is exactly the surface they are not on.
 ---@param player LuaPlayer
 function wanted(player)
+  if not settings.get_player_settings(player)["ltl-intra-platform-launch"].value then
+    return false
+  end
+
   if player.controller_type ~= defines.controllers.remote then
     return false
   end

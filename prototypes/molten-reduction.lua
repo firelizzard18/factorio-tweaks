@@ -60,6 +60,10 @@ local function harvest_casting_recipes()
 end
 
 local function install()
+  if not settings.startup["ltl-molten-reduction"].value then
+    return
+  end
+
   for _, entry in pairs(harvest_casting_recipes()) do
     local rate = carbon_rate[entry.molten_name]
     if rate then

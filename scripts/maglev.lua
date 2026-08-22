@@ -33,7 +33,9 @@ maglev.locomotive_name = "space-locomotive"
 -- Checked via active_mods rather than the prototype, because control.lua has to
 -- know before it builds its event filters, and a filter naming a prototype that
 -- doesn't exist is a load error.
-maglev.present = script.active_mods["se-space-trains"] ~= nil
+-- Also gated on the startup setting: with it off, prototypes/maglev.lua adds
+-- none of the entities this would try to place.
+maglev.present = script.active_mods["se-space-trains"] ~= nil and settings.startup["ltl-maglev"].value
 
 maglev.collector_name = "ltl-maglev-collector"
 maglev.pole_name = "ltl-maglev-collector-pole"
@@ -83,6 +85,15 @@ local create_pair, destroy_pair, park_position, attach, rail_pole_under, transfe
 local energy_per_ball, buffer_capacity
 
 function maglev.init()
+  -- Turned off since the last load, the engine has already deleted every
+  -- collector and pole along with their prototypes, so there is nothing to tear
+  -- down -- only bookkeeping pointing at entities that no longer exist. Dropping
+  -- the table wholesale is both the cleanup and the reset for turning it back on.
+  if not maglev.present then
+    storage.maglev = nil
+    return
+  end
+
   storage.maglev = storage.maglev or {}
 
   for unit_number, pair in pairs(storage.maglev) do
@@ -94,12 +105,10 @@ function maglev.init()
 
   -- Adopt locomotives with no pair yet: either the mod was just added to an
   -- existing save, or something built one without raising an event.
-  if maglev.present then
-    for _, surface in pairs(game.surfaces) do
-      for _, locomotive in pairs(surface.find_entities_filtered({ name = maglev.locomotive_name })) do
-        if not storage.maglev[locomotive.unit_number] then
-          storage.maglev[locomotive.unit_number] = create_pair(locomotive)
-        end
+  for _, surface in pairs(game.surfaces) do
+    for _, locomotive in pairs(surface.find_entities_filtered({ name = maglev.locomotive_name })) do
+      if not storage.maglev[locomotive.unit_number] then
+        storage.maglev[locomotive.unit_number] = create_pair(locomotive)
       end
     end
   end

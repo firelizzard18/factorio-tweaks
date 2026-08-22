@@ -2,7 +2,7 @@
 -- that rewrites K2's recipes.
 
 local function install()
-  if not mods["Krastorio2"] then
+  if not (mods["Krastorio2"] and settings.startup["ltl-k2-eaf-steel"].value) then
     return
   end
 

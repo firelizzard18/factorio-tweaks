@@ -4,13 +4,36 @@
 
 local radiation_min = { property = "cerys-ambient-radiation", min = 400 }
 
-local heaviest_rocket_lift
+local methane_chemistry, plastic_from_methane, heaviest_rocket_lift
 
 local function install()
   if not mods["Cerys-Moon-of-Fulgora"] then
     return
   end
 
+  if settings.startup["ltl-cerys-methane-chemistry"].value then
+    methane_chemistry()
+  end
+
+  if settings.startup["ltl-cerys-plastic-from-methane"].value then
+    plastic_from_methane()
+  end
+
+  -- The Fulgoran ruins are artifacts of Cerys: minable, so they can be moved
+  -- around the moon, but they have no business anywhere else. Blocked at both
+  -- ends -- the item cannot ride a rocket, and the entity cannot be placed off
+  -- Cerys even if a stack gets there some other way.
+  if settings.startup["ltl-cerys-ruins-are-local"].value then
+    for _, name in pairs({ "cerys-fulgoran-teleporter", "cerys-fulgoran-cryogenic-plant" }) do
+      data.raw.item[name].weight = heaviest_rocket_lift() + 1
+      data.raw["assembling-machine"][name].surface_conditions = { radiation_min }
+    end
+  end
+end
+
+-- Taking light oil out of dissociation is what forces the other two edits here,
+-- so all three are one switch.
+function methane_chemistry()
   -- Light oil out of a methane clathrate is implausible: dissociating one gives
   -- back methane and water, not long-chain hydrocarbons, and the water is
   -- already accounted for in the clathrate structure. Sulfuric acid stands in
@@ -43,38 +66,7 @@ local function install()
   data.raw.technology["cerys-lubricant-synthesis"].localised_description =
     { "ltl-cerys.lubricant-synthesis-technology-description" }
 
-  local plastic_oxidant, plastic_route
-  if mods["Krastorio2"] then
-    plastic_oxidant, plastic_route = "kr-oxygen", "plastic-from-methane-oxidative"
-  else
-    plastic_oxidant, plastic_route = "steam", "plastic-from-methane-reforming"
-  end
-
   data:extend({
-    -- Methane is otherwise a pure waste product: nothing in Cerys consumes it
-    -- but the science pack research trigger. Plastic is the obvious sink --
-    -- coal is softbanned here, so the vanilla recipe can never run and plastic
-    -- is a permanent import, including for the superconductor recipe below.
-    -- With K2 that is oxidative coupling, since K2 gives oxygen from water
-    -- electrolysis; without it, steam reforming by way of methanol.
-    {
-      type = "recipe",
-      name = "cerys-plastic-from-methane",
-      localised_description = { "ltl-cerys." .. plastic_route .. "-description" },
-      categories = { "chemistry" },
-      energy_required = 1,
-      ingredients = {
-        { type = "fluid", name = "methane", amount = 40 },
-        { type = "fluid", name = plastic_oxidant, amount = 20 },
-      },
-      results = {
-        { type = "item", name = "plastic-bar", amount = 2 },
-      },
-      surface_conditions = { radiation_min },
-      enabled = true,
-      allow_productivity = true,
-    },
-
     -- The vanilla superconductor recipe takes light oil, which no longer exists
     -- here. Sulfuric acid is a real processing chemical in YBCO superconductor
     -- synthesis.
@@ -97,15 +89,43 @@ local function install()
       allow_productivity = true,
     },
   })
+end
 
-  -- The Fulgoran ruins are artifacts of Cerys: minable, so they can be moved
-  -- around the moon, but they have no business anywhere else. Blocked at both
-  -- ends -- the item cannot ride a rocket, and the entity cannot be placed off
-  -- Cerys even if a stack gets there some other way.
-  for _, name in pairs({ "cerys-fulgoran-teleporter", "cerys-fulgoran-cryogenic-plant" }) do
-    data.raw.item[name].weight = heaviest_rocket_lift() + 1
-    data.raw["assembling-machine"][name].surface_conditions = { radiation_min }
+-- Methane is otherwise a pure waste product: nothing in Cerys consumes it but
+-- the science pack research trigger. Plastic is the obvious sink -- coal is
+-- softbanned here, so the vanilla recipe can never run and plastic is a
+-- permanent import. With K2 that is oxidative coupling, since K2 gives oxygen
+-- from water electrolysis; without it, steam reforming by way of methanol.
+--
+-- Independent of the chemistry above: methane comes out of dissociation either
+-- way, so this recipe works whether or not that rewrite is on.
+function plastic_from_methane()
+  local oxidant, route
+  if mods["Krastorio2"] then
+    oxidant, route = "kr-oxygen", "plastic-from-methane-oxidative"
+  else
+    oxidant, route = "steam", "plastic-from-methane-reforming"
   end
+
+  data:extend({
+    {
+      type = "recipe",
+      name = "cerys-plastic-from-methane",
+      localised_description = { "ltl-cerys." .. route .. "-description" },
+      categories = { "chemistry" },
+      energy_required = 1,
+      ingredients = {
+        { type = "fluid", name = "methane", amount = 40 },
+        { type = "fluid", name = oxidant, amount = 20 },
+      },
+      results = {
+        { type = "item", name = "plastic-bar", amount = 2 },
+      },
+      surface_conditions = { radiation_min },
+      enabled = true,
+      allow_productivity = true,
+    },
+  })
 end
 
 -- A rocket refuses cargo heavier than the silo's lift weight, so one gram over
