@@ -24,8 +24,11 @@ local picker_name = "ltl-intra-platform-picker"
 local offset_x = 235
 local offset_y = 48
 
+-- Gate on space age because that's what adds platforms in the first place.
+platform.present = script.active_mods["space-age"] ~= nil
+
 local show, hide, place, wanted
-local open_picker, close_picker, launch, destinations, location_name
+local open_picker, close_picker, launch, destinations, location_name, print_error
 
 -- ---------------------------------------------------------------------------
 -- Event entry points, called from control.lua
@@ -115,7 +118,7 @@ function launch(player, destination)
   local hub = origin and origin.hub
   local pod = hub and hub.valid and hub.create_cargo_pod({})
   if not pod then
-    player.print({ "ltl-intra-platform.no-hatch" })
+    print_error(player, { "ltl-intra-platform.no-hatch" })
     return
   end
 
@@ -131,19 +134,20 @@ end
 
 ---@param player LuaPlayer
 function open_picker(player)
-  -- Two different nothings: in transit there is no orbit to launch within, and
-  -- parked there may simply be nothing else parked alongside. The button is
-  -- hidden in the first case, so this is only reachable if the platform departed
-  -- while the picker was open.
-  local origin = player.physical_surface.platform
+  -- Two different nothings: standing somewhere that is not a platform parked in
+  -- an orbit means there is no orbit to launch within, and parked there may
+  -- simply be nothing else parked alongside. The button is shown throughout
+  -- remote view, so both are reachable by clicking it.
+  local surface = player.physical_surface
+  local origin = surface and surface.platform
   if not (origin and location_name(origin)) then
-    player.print({ "ltl-intra-platform.not-in-orbit" })
+    print_error(player, { "ltl-intra-platform.not-in-orbit" })
     return
   end
 
   local list = destinations(player)
   if #list == 0 then
-    player.print({ "ltl-intra-platform.no-destinations" })
+    print_error(player, { "ltl-intra-platform.no-destinations" })
     return
   end
 
@@ -280,25 +284,26 @@ function place(player, panel)
   panel.location = { x = offset_x * scale, y = offset_y * scale }
 end
 
--- The player has to be bodily on a platform, which is what physical_surface
--- reports: plain `surface` follows the remote view to wherever they are
--- looking, and in remote view that is exactly the surface they are not on.
+-- Remote view and the setting, and nothing else. Gating visibility on whether
+-- the player was standing on a parked platform was unreliable in ways that were
+-- not worth chasing: the state is only re-checked when something raises an
+-- event we listen for, and there was always another case where it wasn't,
+-- leaving the button missing when it should have been there. A button that is
+-- always present and sometimes refuses beats one that is sometimes absent, so
+-- the check moved to the click, where a state that cannot launch says so.
 ---@param player LuaPlayer
 function wanted(player)
   if not settings.get_player_settings(player)["ltl-intra-platform-launch"].value then
     return false
   end
 
-  if player.controller_type ~= defines.controllers.remote then
-    return false
-  end
+  return player.controller_type == defines.controllers.remote
+end
 
-  -- Parked, not in transit. A platform on its way between two locations reports
-  -- no space_location, and there is nowhere to launch to from there: a pod needs
-  -- a destination in the same orbit, and mid-flight there is no orbit.
-  local surface = player.physical_surface
-  local space_platform = surface and surface.platform
-  return space_platform ~= nil and location_name(space_platform) ~= nil
+---@param player LuaPlayer
+---@param message LocalisedString
+function print_error(player, message)
+  player.print(message, { color = { r = 1, g = 0.3, b = 0.3 }, sound_path = "utility/cannot_build" })
 end
 
 return platform

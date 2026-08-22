@@ -69,73 +69,61 @@ end
 -- GUI
 -- ---------------------------------------------------------------------------
 
-script.on_event(defines.events.on_gui_click, function(event)
-  local player = game.get_player(event.player_index)
-  local element = event.element
-  if player and element and element.valid then
-    intra_platform.on_click(player, element)
-  end
-end)
-
-script.on_event(defines.events.on_gui_closed, function(event)
-  local player = game.get_player(event.player_index)
-  local element = event.element
-  if player and element and element.valid then
-    intra_platform.on_closed(player, element)
-  end
-end)
-
--- The launch button is per-user and runtime, so it can be turned on or off with
--- the player already standing in remote view. Re-running the same check that
--- puts it on screen adds or removes it on the spot.
-script.on_event(defines.events.on_runtime_mod_setting_changed, function(event)
-  if event.setting ~= "ltl-intra-platform-launch" then
-    return
-  end
-
-  local player = game.get_player(event.player_index)
-  if player then
-    intra_platform.on_controller_changed(player)
-  end
-end)
-
--- Entering and leaving remote view is a controller change, which is what puts
--- the intra-platform launch button on screen and takes it off again.
-script.on_event(defines.events.on_player_controller_changed, function(event)
-  local player = game.get_player(event.player_index)
-  if player then
-    intra_platform.on_controller_changed(player)
-  end
-end)
-
--- Departing and arriving is what moves a platform in and out of an orbit, and
--- the launch button is only offered to a platform parked in one. Every player
--- aboard is re-checked; the event names the platform, not a player.
-script.on_event(defines.events.on_space_platform_changed_state, function(event)
-  local space_platform = event.platform
-  if not (space_platform and space_platform.valid) then
-    return
-  end
-
-  for _, player in pairs(game.connected_players) do
-    if player.physical_surface == space_platform.surface then
-      intra_platform.on_controller_changed(player)
-    end
-  end
-end)
-
--- The button's position is in logical pixels and its location is physical, so
--- all three of these move it. Density scale is its own axis, independent of the
--- UI scale setting display_scale reports, so it gets its own registration.
-for _, event_id in pairs({
-  defines.events.on_player_display_resolution_changed,
-  defines.events.on_player_display_scale_changed,
-  defines.events.on_player_display_density_scale_changed,
-}) do
-  script.on_event(event_id, function(event)
+-- Every GUI event here belongs to the launch button, so without Space Age none
+-- of them are worth registering at all.
+if intra_platform.present then
+  script.on_event(defines.events.on_gui_click, function(event)
     local player = game.get_player(event.player_index)
-    if player then
-      intra_platform.on_display_changed(player)
+    local element = event.element
+    if player and element and element.valid then
+      intra_platform.on_click(player, element)
     end
   end)
+
+  script.on_event(defines.events.on_gui_closed, function(event)
+    local player = game.get_player(event.player_index)
+    local element = event.element
+    if player and element and element.valid then
+      intra_platform.on_closed(player, element)
+    end
+  end)
+
+  -- The launch button is per-user and runtime, so it can be turned on or off with
+  -- the player already standing in remote view. Re-running the same check that
+  -- puts it on screen adds or removes it on the spot.
+  script.on_event(defines.events.on_runtime_mod_setting_changed, function(event)
+    if event.setting ~= "ltl-intra-platform-launch" then
+      return
+    end
+
+    local player = game.get_player(event.player_index)
+    if player then
+      intra_platform.on_controller_changed(player)
+    end
+  end)
+
+  -- Entering and leaving remote view is a controller change, which is what puts
+  -- the intra-platform launch button on screen and takes it off again.
+  script.on_event(defines.events.on_player_controller_changed, function(event)
+    local player = game.get_player(event.player_index)
+    if player then
+      intra_platform.on_controller_changed(player)
+    end
+  end)
+
+  -- The button's position is in logical pixels and its location is physical, so
+  -- all three of these move it. Density scale is its own axis, independent of the
+  -- UI scale setting display_scale reports, so it gets its own registration.
+  for _, event_id in pairs({
+    defines.events.on_player_display_resolution_changed,
+    defines.events.on_player_display_scale_changed,
+    defines.events.on_player_display_density_scale_changed,
+  }) do
+    script.on_event(event_id, function(event)
+      local player = game.get_player(event.player_index)
+      if player then
+        intra_platform.on_display_changed(player)
+      end
+    end)
+  end
 end

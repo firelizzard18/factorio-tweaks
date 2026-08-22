@@ -8,23 +8,6 @@ in-progress and things may change; use at your own risk.
 Dev notes, TODOs and known rough edges live in
 [docs/dev-notes.md](docs/dev-notes.md).
 
-## Intra-platform launch (base)
-
-A button beside the vanilla "drop to a planet" control that launches the player
-from the space platform they're standing on to another platform parked at the
-same location, riding a cargo pod.
-
-The animation is a bit derpy — the pod doesn't travel the way you'd expect it to.
-The transitions are hardcoded in the engine and there's nothing a mod can do
-about it.
-
-## Molten reduction (base, Vulcanus)
-
-Generates a reverse recipe for every single-molten-ingredient casting recipe:
-plates plus carbon back into molten metal, at a 5% loss, with ingredient counts
-rounded to clean numbers. Steel is excluded — productivity on it (from K2) would
-create infinite resources.
-
 ## Maglev (se-space-trains, minimalist-rails)
 
 se-space-trains locomotives draw from the electric network while they're on
@@ -33,7 +16,27 @@ draw is metered, so a train only pulls what it's actually burning, and a parked
 one pulls nothing. See [docs/maglev.md](docs/maglev.md) for the design and for
 what it deliberately doesn't do.
 
-Two startup debug settings render the hidden collectors and park them in place.
+## Intra-platform launch (Space Age)
+
+A button beside the vanilla "drop to a planet" control that launches the player
+from the space platform they're standing on to another platform parked at the
+same location, riding a cargo pod.
+
+### Known issues
+
+- The button appears unconditionally when in remote view. Making it appear
+  conditionally is error prone and "the button appears when you can't use it" is
+  better than "the button doesn't appear when you want to use it".
+- The animation is a bit derpy — the pod doesn't travel the way you'd expect it
+  to. The transitions are hardcoded in the engine and there's nothing a mod can
+  do about it.
+
+## Molten reduction (Space Age)
+
+Generates a reverse recipe for every single-molten-ingredient casting recipe:
+plates plus carbon back into molten metal, at a 5% loss, with ingredient counts
+rounded to clean numbers. Steel is excluded — productivity on it (from K2) would
+create infinite resources.
 
 ## Krastorio 2
 
