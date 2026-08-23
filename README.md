@@ -62,6 +62,18 @@ magnet tech, so the neodymium route doesn't have to go through Fulgora.
   Cerys. They're artifacts of Cerys and stay there.
 - Whitelists logistic robots for orbital cargo drops, which Cerys allows only
   for construction robots.
+- Turns the radiative heater into an actual radioisotope heater unit.
+  Plutonium-238 comes out of its recipe, replaced by heat pipes, and becomes its
+  fuel at 1 GJ a unit — the plutonium is the heat source, not a construction
+  material. It no longer burns chemical fuel, no longer pollutes, and can be
+  built anywhere; the fuel still has to come from Cerys.
+- Adds a **plutonium breeder cell**, burnable only in the mixed oxide reactor,
+  that eats uranium-238 and comes out ahead on plutonium-239. Plutonium becomes
+  something you manufacture and scale instead of harvesting off the solar wind,
+  and the ratio of breeder to mixed oxide cells you burn sets how much of your
+  output is plutonium-238 versus plutonium-239. Also recolors the spent mixed
+  oxide cell, and the fusion power cell if Space Age is present, to keep the
+  fission and fusion lines apart.
 
 ### Recipe rewrites
 
@@ -80,6 +92,11 @@ a reactive acid is a fair stand-in and lithium stays the key input.
 
 **Superconductor synthesis** likewise swaps light oil for sulfuric acid, which
 is a real processing chemical in YBCO superconductor synthesis.
+
+**Hydrogen bomb fuel** gives the bomb a secondary that could actually fuse. The
+fuel of a real thermonuclear weapon is lithium-6 deuteride — the primary's
+neutrons breed tritium off the lithium in place, and it fuses with the deuterium
+it's already bound to.
 
 **Plastic from methane** gives methane a purpose. Otherwise it's pure waste —
 nothing on Cerys consumes it — while coal is softbanned, so vanilla plastic has

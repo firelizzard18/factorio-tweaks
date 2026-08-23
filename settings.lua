@@ -105,6 +105,13 @@ data:extend({
     default_value = true,
     order = "b[cerys]-g[rhu-heaters]",
   },
+  {
+    type = "bool-setting",
+    name = "ethan-cerys-breeder-cells",
+    setting_type = "startup",
+    default_value = true,
+    order = "b[cerys]-h[breeder-cells]",
+  },
 
   -- -------------------------------------------------------------------------
   -- Other mods

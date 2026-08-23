@@ -4,7 +4,8 @@
 
 local radiation_min = { property = "cerys-ambient-radiation", min = 400 }
 
-local methane_chemistry, plastic_from_methane, hydrogen_bomb_fuel, rhu_heaters, heaviest_rocket_lift
+local methane_chemistry, plastic_from_methane, hydrogen_bomb_fuel, rhu_heaters, breeder_cells
+local icon, cell_pictures, replace_icon, heaviest_rocket_lift
 
 local function install()
   if not mods["Cerys-Moon-of-Fulgora"] then
@@ -25,6 +26,10 @@ local function install()
 
   if settings.startup["ethan-cerys-rhu-heaters"].value then
     rhu_heaters()
+  end
+
+  if settings.startup["ethan-cerys-breeder-cells"].value then
+    breeder_cells()
   end
 
   -- The Fulgoran ruins are artifacts of Cerys: minable, so they can be moved
@@ -210,6 +215,225 @@ function rhu_heaters()
   -- Nothing left in the recipe needs Cerys' ambient radiation, so the heater can
   -- be built anywhere. The plutonium it runs on still has to come from here.
   recipe.surface_conditions = nil
+end
+
+-- Cerys' only source of plutonium is solar wind transmuting uranium-238 on
+-- belts, which is a fixed trickle: it scales with exposed surface area, not with
+-- the factory. That leaves the mixed oxide loop permanently short, because it is
+-- deliberately plutonium-negative. This adds the other half of a real fuel cycle
+-- -- a breeder cell -- so plutonium can be manufactured instead of harvested.
+--
+-- Both cells reprocess into the same waste solution, and the centrifuge that
+-- takes it always returns 2 plutonium-238 and 5 plutonium-239 per 50. Gross
+-- recovery is therefore fixed at 2:5 no matter which cell produced the solution,
+-- so the net ratio is set entirely by what each cell consumes:
+--
+--   mixed oxide  eats 10 Pu-239, no Pu-238  ->  net +0.8 Pu-238, -8 Pu-239
+--   breeder      eats  3 Pu-239, 2 Pu-238   ->  net    0 Pu-238, +2 Pu-239
+--
+-- Running x breeder cells against y mixed oxide cells nets 2x-8y plutonium-239
+-- and 0.8y plutonium-238, so the mix swings from all plutonium-239 at y=0 to all
+-- plutonium-238 at y=x/4, and past that the plutonium-239 stock drains. Neither
+-- cell is skippable: radioisotope heaters want plutonium-238, which only the
+-- mixed oxide cell makes, and that cell only runs on plutonium-239, which only
+-- the breeder makes.
+function breeder_cells()
+  local nitric_acid = mods["Krastorio2"] and "kr-nitric-acid" or "nitric-acid"
+  local mixed_oxide_cell = data.raw.item["mixed-oxide-fuel-cell"]
+
+  -- Cerys' nuclear line is entirely cool-toned and the mixed oxide cell is the
+  -- green of it, so the breeder line takes the blue that plutonium already wears
+  -- and the two spent cells trade places: the mixed oxide cell goes green and
+  -- dark, the breeder cell goes blue and bright. That is the right way round for
+  -- what they are. A spent mixed oxide cell is burnt down and mostly fission
+  -- products, while a spent blanket is loaded with the plutonium it just bred and
+  -- is far hotter coming out than going in.
+  replace_icon("depleted-mixed-oxide-fuel-cell")
+
+  -- Vanilla's fusion cell is the same bright cyan the irradiated breeder cell now
+  -- uses, and both are cells. Purple is unclaimed and keeps fusion legible as its
+  -- own thing rather than a fourth member of the fission line.
+  replace_icon("fusion-power-cell")
+
+  -- Its own fuel category, so the blanket can only go where a blanket belongs.
+  -- The category is what enforces this: a reactor refuses insertion of fuel
+  -- outside its categories, so the Fulgoran reactor cannot burn these at all.
+  data:extend({
+    {
+      type = "fuel-category",
+      name = "ethan-breeder-blanket",
+    },
+  })
+
+  table.insert(data.raw.reactor["cerys-mixed-oxide-reactor"].energy_source.fuel_categories, "ethan-breeder-blanket")
+
+  data:extend({
+    {
+      type = "item",
+      name = "ethan-plutonium-breeder-cell",
+      icon = icon("plutonium-breeder-cell"),
+      icon_size = 64,
+      -- icon is the inventory sprite; pictures is what gets drawn when the item
+      -- is lying on the ground or riding a belt. They are separate sprites, and
+      -- only pictures can carry a light layer, so the dark-to-bright read has to
+      -- be built twice: once baked into the icons, once here. Nothing luminous on
+      -- this one -- a fresh blanket is unenriched uranium, which is about as
+      -- radioactive as a countertop.
+      pictures = cell_pictures("plutonium-breeder-cell"),
+      subgroup = "plutonium-processing",
+      order = "b-f",
+      inventory_move_sound = mixed_oxide_cell.inventory_move_sound,
+      pick_sound = mixed_oxide_cell.pick_sound,
+      drop_sound = mixed_oxide_cell.drop_sound,
+      fuel_category = "ethan-breeder-blanket",
+      burnt_result = "ethan-irradiated-plutonium-breeder-cell",
+      -- The mixed oxide cell destroys 12.8 of its 20 heavy metal items for 96GJ,
+      -- or 7.5GJ an item. This one destroys 5 of 23, so 37.5GJ at the same rate.
+      -- Fission energy tracks mass fissioned, and a blanket assembly fissions
+      -- very little of what is loaded into it -- that is what makes it a
+      -- blanket. The cost is throughput: 1.67 solution per GJ against mixed
+      -- oxide's 0.21, so eight times the reprocessing for the same power.
+      fuel_value = "37.5GJ",
+      stack_size = 50,
+      default_import_location = "cerys",
+      weight = 100 * 1000,
+    },
+    {
+      type = "item",
+      name = "ethan-irradiated-plutonium-breeder-cell",
+      icon = icon("irradiated-plutonium-breeder-cell"),
+      icon_size = 64,
+      -- This one glows on the belt, which is the inversion of the mixed oxide
+      -- cell: that one arrives lit and leaves dark, this one arrives dark and
+      -- leaves lit. Blue, because that is the plutonium it is now full of.
+      pictures = cell_pictures("irradiated-plutonium-breeder-cell", { r = 0.35, g = 0.75, b = 1 }),
+      subgroup = "plutonium-processing",
+      order = "b-g",
+      inventory_move_sound = mixed_oxide_cell.inventory_move_sound,
+      pick_sound = mixed_oxide_cell.pick_sound,
+      drop_sound = mixed_oxide_cell.drop_sound,
+      stack_size = 50,
+      default_import_location = "cerys",
+      weight = 100 * 1000,
+    },
+  })
+
+  -- A fast breeder is a small fissile driver inside a large fertile blanket. The
+  -- uranium-235 and plutonium-239 are the driver; the sixteen uranium-238 are the
+  -- blanket. Of the six uranium-238 consumed, five capture a neutron and become
+  -- plutonium-239 and one fast-fissions, for five fissions total against four
+  -- fissile atoms destroyed -- a breeding ratio of 1.25, which is where real fast
+  -- breeders sit.
+  --
+  -- The plutonium-238 comes back out untouched. It is the startup neutron source:
+  -- its alpha particles knock neutrons loose to give the instrumentation
+  -- something to read while the assembly is still subcritical. It does burn out
+  -- under flux, but uranium-235 breeds it back by way of neptunium-237, and in
+  -- real fuel that second term wins -- plutonium-238 accumulates with burnup.
+  -- Calling the two equal is the conservative reading. What it costs the player
+  -- is inventory: two per cell in flight, so the breeder fleet cannot grow past
+  -- the seed stock the mixed oxide loop has banked.
+  data:extend({
+    {
+      type = "recipe",
+      name = "ethan-plutonium-breeder-cell",
+      categories = { "crafting" },
+      always_show_made_in = true,
+      energy_required = 10,
+      enabled = false,
+      auto_recycle = false,
+      ingredients = {
+        { type = "item", name = "steel-plate", amount = 5 },
+        { type = "item", name = "uranium-235", amount = 2 },
+        { type = "item", name = "uranium-238", amount = 16 },
+        { type = "item", name = "plutonium-238", amount = 2 },
+        { type = "item", name = "plutonium-239", amount = 3 },
+      },
+      results = { { type = "item", name = "ethan-plutonium-breeder-cell", amount = 1 } },
+      -- Productivity here would mint heavy metal out of nothing, which is the one
+      -- thing the whole cycle is balanced against. Cerys blocks it on the mixed
+      -- oxide cell for the same reason.
+      allow_productivity = false,
+    },
+
+    -- Same PUREX dissolution as the mixed oxide cell and the same waste solution
+    -- out, only more of it: this cell discharges 18 of its 23 heavy metal items
+    -- rather than 7.2 of 20, and solution carries a fixed 0.36 items per unit.
+    {
+      type = "recipe",
+      name = "ethan-plutonium-breeder-cell-reprocessing",
+      categories = { "chemistry" },
+      always_show_made_in = true,
+      energy_required = 25,
+      enabled = false,
+      auto_recycle = false,
+      ingredients = {
+        { type = "item", name = "ethan-irradiated-plutonium-breeder-cell", amount = 1 },
+        { type = "fluid", name = nitric_acid, amount = 50 },
+      },
+      results = {
+        { type = "fluid", name = "mixed-oxide-waste-solution", amount = 50 },
+      },
+      subgroup = "plutonium-processing",
+      order = "c-d",
+      crafting_machine_tint = data.raw.recipe["mixed-oxide-cell-reprocessing"].crafting_machine_tint,
+      allow_decomposition = false,
+      allow_productivity = true,
+    },
+  })
+
+  -- No technology of its own: each half rides the technology that unlocks the
+  -- mixed oxide equivalent, so the breeder shows up exactly when the cell it is
+  -- the counterpart to does.
+  for technology, recipe in pairs({
+    ["cerys-reactor-fuel"] = "ethan-plutonium-breeder-cell",
+    ["cerys-mixed-oxide-waste-reprocessing"] = "ethan-plutonium-breeder-cell-reprocessing",
+  }) do
+    table.insert(data.raw.technology[technology].effects, { type = "unlock-recipe", recipe = recipe })
+  end
+end
+
+-- Icons of this mod's own, all of which are 64px with the four mipmap levels
+-- Factorio infers from the file being 120 wide.
+function icon(name)
+  return "__ethans-tweaks__/graphics/icons/cerys/" .. name .. ".png"
+end
+
+-- The on-belt and on-ground sprite for a fuel cell. A glow tint adds the light
+-- layer that makes the cell luminous in the dark, reusing the vanilla fuel cell
+-- mask: it is a white shape, so tinting it is enough to recolor the glow without
+-- an image of our own. Omit the tint and the cell is inert.
+function cell_pictures(name, glow)
+  local layers = {
+    { filename = icon(name), size = 64, scale = 0.5, mipmap_count = 4 },
+  }
+
+  if glow then
+    table.insert(layers, {
+      filename = "__base__/graphics/icons/uranium-fuel-cell-light.png",
+      size = 64,
+      scale = 0.5,
+      draw_as_light = true,
+      tint = glow,
+    })
+  end
+
+  return { layers = layers }
+end
+
+-- Points an existing item at one of those icons. Clears icons as well as icon,
+-- since a layered definition would win over the single one and leave the item
+-- looking untouched. Silent when the item isn't there: the fusion cell is Space
+-- Age's, and Cerys does not require it.
+function replace_icon(name)
+  local item = data.raw.item[name]
+  if not item then
+    return
+  end
+
+  item.icon = icon(name)
+  item.icon_size = 64
+  item.icons = nil
 end
 
 -- A rocket refuses cargo heavier than the silo's lift weight, so one gram over
