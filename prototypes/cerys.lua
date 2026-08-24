@@ -257,7 +257,8 @@ function breeder_cells()
 
   -- Its own fuel category, so the blanket can only go where a blanket belongs.
   -- The category is what enforces this: a reactor refuses insertion of fuel
-  -- outside its categories, so the Fulgoran reactor cannot burn these at all.
+  -- outside its categories, and nothing but the two plutonium reactors takes
+  -- this one.
   data:extend({
     {
       type = "fuel-category",
@@ -265,7 +266,9 @@ function breeder_cells()
     },
   })
 
-  table.insert(data.raw.reactor["cerys-mixed-oxide-reactor"].energy_source.fuel_categories, "ethan-breeder-blanket")
+  for _, reactor in ipairs({ "cerys-mixed-oxide-reactor", "cerys-fulgoran-reactor" }) do
+    table.insert(data.raw.reactor[reactor].energy_source.fuel_categories, "ethan-breeder-blanket")
+  end
 
   data:extend({
     {
@@ -382,15 +385,34 @@ function breeder_cells()
     },
   })
 
-  -- No technology of its own: each half rides the technology that unlocks the
-  -- mixed oxide equivalent, so the breeder shows up exactly when the cell it is
-  -- the counterpart to does.
-  for technology, recipe in pairs({
-    ["cerys-reactor-fuel"] = "ethan-plutonium-breeder-cell",
-    ["cerys-mixed-oxide-waste-reprocessing"] = "ethan-plutonium-breeder-cell-reprocessing",
-  }) do
-    table.insert(data.raw.technology[technology].effects, { type = "unlock-recipe", recipe = recipe })
-  end
+  -- Triggered by producing plutonium-238, whose only source is centrifuging
+  -- mixed oxide waste solution. Reaching 100 of it means the whole loop is
+  -- already built and has been running a while -- 100 plutonium-238 is 2500
+  -- solution is 125 spent cells -- which is exactly the point at which the
+  -- plutonium-negative loop has had time to make its shortage felt. No science
+  -- cost could express that, and the trigger item is the one the breeder cell
+  -- itself is built from.
+  data:extend({
+    {
+      type = "technology",
+      name = "ethan-cerys-plutonium-breeding",
+      icon = icon("irradiated-plutonium-breeder-cell"),
+      icon_size = 64,
+      effects = {
+        { type = "unlock-recipe", recipe = "ethan-plutonium-breeder-cell" },
+        { type = "unlock-recipe", recipe = "ethan-plutonium-breeder-cell-reprocessing" },
+      },
+      -- Redundant against the trigger, which cannot fire before reprocessing is
+      -- researched, but it puts the technology where it belongs in the tree.
+      prerequisites = { "cerys-mixed-oxide-waste-reprocessing" },
+      research_trigger = {
+        type = "craft-item",
+        item = "plutonium-238",
+        count = 100,
+      },
+      allows_productivity = false,
+    },
+  })
 end
 
 -- Icons of this mod's own, all of which are 64px with the four mipmap levels
